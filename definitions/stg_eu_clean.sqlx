@@ -21,7 +21,26 @@ SELECT
     ELSE FALSE
   END AS is_missing_customer_id,
   CustomerSegment AS customer_segment,
-  SAFE_CAST(UnitPrice AS NUMERIC) AS unit_price,
+  Country AS country,
+  StockCode AS stock_code,
+  "Description" AS "description",
+  CASE 
+    WHEN ProductCategory IN ('MISC', 'OTHER', 'UNKNOWN') THEN 'OTHER'
+    ELSE ProductCategory 
+  END AS product_category,
+  ProductMaterial AS product_material,
+  ProductColor AS product_color,
+  SAFE_CAST(UnitPrice_EU AS NUMERIC) AS unit_price_eur,
+  SAFE_CAST(VAT_RATE AS NUMERIC) AS tax_rate,
+  SAFE_CAST(VAT_Amount_EU AS NUMERIC) AS tax_amount_eur,
+  SAFE_CAST(UnitPrice_Gross_EU AS NUMERIC) AS unit_price_gross_eur,
+  SAFE_CAST(UnitCost_EU AS NUMERIC) AS unit_cost_eur,
+  SAFE_CAST(CostAmount_EU AS NUMERIC) AS cost_amount_eur,
+  Shipping_Zone_EU AS shipping_zone
+  SAFE_CAST(Shipping_Fee_EU AS NUMERIC) AS shipping_fee_eur,
+  Currency AS currency_source,
+  Quantity AS quantity,
+  
   'EU' AS source_type,
 
   -- reszta kolumn (na razie bierzemy wszystko)
