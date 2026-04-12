@@ -1,0 +1,31 @@
+config {
+  type: "table",
+  schema: "zkul_gcp_coe_poc2_curated",
+  name: "stg_eu_clean"
+}
+
+SELECT
+  InvoiceID AS invoice_id,
+  SalesLineID_EU AS sales_line_id,
+  InvoiceDate AS invoice_date_raw,
+  TIMESTAMP(
+    CONCAT(
+      '20',
+      SUBSTR(CAST(InvoiceDate AS STRING), 3)
+    )
+  ) AS invoice_date,
+  CustomerID AS customer_id,
+  CustomerOrderCount As customer_order_count,
+  CASE 
+    WHEN CustomerID IS NULL THEN TRUE
+    ELSE FALSE
+  END AS is_missing_customer_id,
+  CustomerSegment AS customer_segment,
+  SAFE_CAST(UnitPrice AS NUMERIC) AS unit_price,
+  'EU' AS source_type,
+
+  -- reszta kolumn (na razie bierzemy wszystko)
+  *
+EXCEPT(CustomerID, InvoiceDate)
+
+FROM `poc2-493012.zkul_gcp_coe_poc2_raw.eu_raw`
