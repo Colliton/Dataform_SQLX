@@ -1,0 +1,11 @@
+config {
+  type: "table",
+  schema: "zkul_gcp_coe_poc2_curated",
+  name: "fct_transactions"
+}
+
+SELECT * FROM ${ref("stg_eu_clean")}
+
+UNION ALL 
+
+SELECT * FROM ${ref("stg_non_eu_clean")}

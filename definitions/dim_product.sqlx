@@ -1,0 +1,50 @@
+config {
+    type: "table",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "dim_product"
+}
+
+WITH product_versions AS (
+  SELECT
+    stock_code,
+    description,
+    product_category,
+    product_material,
+    product_color,
+    product_size,
+    brand,
+    eco_label,
+    COUNT(*) AS version_count,
+    MAX(invoice_date) AS latest_invoice_date
+  FROM ${ref("fct_transactions")}
+  WHERE stock_code IS NOT NULL
+  GROUP BY
+    stock_code,
+    description,
+    product_category,
+    product_material,
+    product_color,
+    product_size,
+    brand,
+    eco_label
+),
+ranked_products AS (
+  SELECT
+    *,
+    ROW_NUMBER() OVER (
+      PARTITION BY stock_code
+      ORDER BY version_count DESC, latest_invoice_date DESC
+    ) AS rn
+  FROM product_versions
+)
+SELECT
+  stock_code,
+  description,
+  product_category,
+  product_material,
+  product_color,
+  product_size,
+  brand,
+  eco_label
+FROM ranked_products
+WHERE rn = 1

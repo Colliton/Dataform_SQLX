@@ -1,0 +1,5 @@
+config {
+    type: "declaration",
+    schema: "zkul_gcp_coe_poc2_raw",
+    name: "eu_raw"
+}

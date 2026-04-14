@@ -1,0 +1,15 @@
+config {
+    type: "table",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "dim_shipping"
+}
+
+SELECT DISTINCT 
+    shipping_zone,
+    carrier,
+    shipping_method,
+    estimated_delivery_days,
+    free_shipping_flag,
+    incoterms 
+FROM ${ref("fct_transactions")}
+WHERE shipping_zone IS NOT NULL

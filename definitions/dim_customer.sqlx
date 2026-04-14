@@ -1,0 +1,25 @@
+config {
+    type: "table",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "dim_customer"
+}
+
+SELECT
+    customer_id,
+    customer_segment,
+    customer_type,
+    country,
+    kyc_level,
+    gdpr_consent,
+    preferred_language,
+    customer_tenure_days,
+    loyalty_score,
+    loyalty_member,
+    loyalty_tier,
+    account_status
+FROM ${ref("fct_transactions")}
+WHERE customer_id IS NOT NULL
+QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY customer_id 
+    ORDER BY invoice_date DESC, invoice_id DESC, sales_line_id DESC
+) = 1

@@ -1,0 +1,28 @@
+config {
+    type: "table",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "mart_product_details"
+}
+
+SELECT 
+    source_type,
+    product_category,
+    product_material,
+    product_color,
+    description,
+
+    SUM(unit_price_gross_eur * quantity) AS total_revenue,
+    SUM(CASE WHEN quantity > 0 THEN unit_price_gross_eur * quantity ELSE 0 END) AS revenue_sold,
+    SUM(CASE WHEN quantity < 0 THEN ABS(unit_price_gross_eur * quantity) ELSE 0 END) AS revenue_returned,
+
+    SUM(quantity) AS total_quantity,
+    SUM(CASE WHEN quantity > 0 THEN quantity ELSE 0 END) AS quantity_sold,
+    SUM(CASE WHEN quantity < 0 THEN ABS(quantity) ELSE 0 END) AS quantity_returned
+
+    FROM ${ref("fct_transactions")}
+    GROUP BY 
+        source_type,
+        product_category,
+        product_material,
+        product_color,
+        description

@@ -1,0 +1,27 @@
+config {
+    type: "table",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "mart_sales"
+}
+
+SELECT 
+    source_type,
+
+    SUM(unit_price_gross_eur * quantity) AS total_revenue,
+    SUM(CASE WHEN quantity > 0 THEN unit_price_gross_eur * quantity ELSE 0 END) AS revenue_sold,
+    SUM(CASE WHEN quantity < 0 THEN ABS(unit_price_gross_eur * quantity) ELSE 0 END) AS revenue_returned,
+
+    SUM(cost_amount_eur) AS total_cost,
+    SUM(unit_price_gross_eur * quantity) - SUM(cost_amount_eur) AS total_profit,
+
+    SUM(quantity) AS total_quantity,
+    SUM(CASE WHEN quantity > 0 THEN quantity ELSE 0 END) AS quantity_sold,
+    SUM(CASE WHEN quantity < 0 THEN ABS(quantity) ELSE 0 END) AS quantity_returned,
+
+    SUM(tax_amount_eur) AS total_tax,
+    SUM(shipping_fee_eur) AS total_shipping_cost,
+    SUM(COALESCE(duty_amount_eur, 0)) AS total_duty
+
+    FROM ${ref("fct_transactions")}
+    GROUP BY source_type
+

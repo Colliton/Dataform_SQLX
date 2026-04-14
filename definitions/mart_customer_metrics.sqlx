@@ -1,0 +1,22 @@
+config {
+    type: "table",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "mart_customer_metrics"
+}
+
+SELECT 
+    customer_id,
+
+    SUM(unit_price_gross_eur * quantity) AS total_revenue,
+    SUM(CASE WHEN quantity > 0 THEN unit_price_gross_eur * quantity ELSE 0 END) AS revenue_sold,
+    SUM(CASE WHEN quantity < 0 THEN ABS(unit_price_gross_eur * quantity) ELSE 0 END) AS revenue_returned,
+
+    SUM(quantity) AS total_quantity,
+    SUM(CASE WHEN quantity > 0 THEN quantity ELSE 0 END) AS quantity_sold,
+    SUM(CASE WHEN quantity < 0 THEN ABS(quantity) ELSE 0 END) AS quantity_returned,
+
+    COUNT(DISTINCT invoice_id) AS order_count
+
+    FROM ${ref("fct_transactions")}
+
+GROUP BY customer_id

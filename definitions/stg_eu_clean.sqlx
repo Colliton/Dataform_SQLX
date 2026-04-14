@@ -11,16 +11,9 @@ SELECT
   TIMESTAMP(
     CONCAT(
       '20',
-      SUBSTR(CAST(EXTRACT(YEAR FROM InvoiceDate) AS STRING), 3),
-      '-',
-      LPAD(CAST(EXTRACT(MONTH FROM InvoiceDate) AS STRING), 2, '0'),
-      '-',
-      LPAD(CAST(EXTRACT(DAY FROM InvoiceDate) AS STRING), 2, '0'),
-      ' ',
-      FORMAT_TIMESTAMP('%H:%M:%S', InvoiceDate)
-  )
-) AS invoice_date
-
+      SUBSTR(CAST(InvoiceDate AS STRING), 3)
+    )
+  ) AS invoice_date,
   CustomerID AS customer_id,
   CustomerOrderCount As customer_order_count,
   CASE 
@@ -39,7 +32,9 @@ SELECT
   ProductColor AS product_color,
   SAFE_CAST(UnitPrice_EU AS NUMERIC) AS unit_price_eur,
   SAFE_CAST(VAT_RATE AS NUMERIC) AS tax_rate,
+  NULL AS duty_rate,
   SAFE_CAST(VAT_Amount_EU AS NUMERIC) AS tax_amount_eur,
+  NULL AS duty_amount_eur,
   SAFE_CAST(UnitPrice_Gross_EU AS NUMERIC) AS unit_price_gross_eur,
   SAFE_CAST(UnitCost_EU AS NUMERIC) AS unit_cost_eur,
   SAFE_CAST(CostAmount_EU AS NUMERIC) AS cost_amount_eur,
@@ -49,12 +44,18 @@ SELECT
   Quantity AS quantity,
   CustomerType_EU AS customer_type,
   GDPR_Consent_EU AS gdpr_consent,
+  CAST(NULL AS STRING) AS kyc_level,
   PreferredLanguage_EU AS preferred_language,
   CustomerTenureDays_EU AS customer_tenure_days,
   LoyaltyScore_EU AS loyalty_score,
   Brand_EU AS brand,
   ProductSize_EU AS product_size,
   EcoLabel_EU AS eco_label,
+  CAST(NULL AS STRING) AS hs_code,
+  CAST(NULL AS STRING) AS country_of_origin,
+  CAST(NULL AS STRING) AS incoterms,
+  NULL AS customs_form_required,
+  NULL AS de_minims_flag,
   ReturnWindowDays_EU AS return_window_days,
   VAT_Class_EU AS vat_class,
   IntraEU_Flag_EU AS intra_eu_flag,
@@ -63,9 +64,10 @@ SELECT
   ShippingMethod_EU AS shipping_method,
   EstimatedDeliveryDays_EU AS estimated_delivery_days,
   FreeShippingFlag_EU AS free_shipping_flag,
+  CAST(NULL AS NUMERIC) AS shipping_insurance_eur,
   SAFE_CAST(LineDiscountRate_EU AS NUMERIC) AS line_discount_rate,
   LoyaltyMember_EU AS loyalty_member,
   LoyaltyTier_EU AS loyalty_tier,
   AccountStatus_EU AS account_status,
   'EU' AS source_type
-FROM `poc2-493012.zkul_gcp_coe_poc2_raw.eu_raw`
+FROM ${ref("eu_raw")}

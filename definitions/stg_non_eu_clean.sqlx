@@ -1,0 +1,73 @@
+config {
+  type: "table",
+  schema: "zkul_gcp_coe_poc2_curated",
+  name: "stg_non_eu_clean"
+}
+
+SELECT
+  InvoiceID AS invoice_id,
+  SalesLineID_nonEU AS sales_line_id,
+  InvoiceDate AS invoice_date_raw,
+  TIMESTAMP(
+    CONCAT(
+      '20',
+      SUBSTR(CAST(InvoiceDate AS STRING), 3)
+    )
+  ) AS invoice_date,
+  CustomerID AS customer_id,
+  CustomerOrderCount As customer_order_count,
+  CASE 
+    WHEN CustomerID IS NULL THEN TRUE
+    ELSE FALSE
+  END AS is_missing_customer_id,
+  CustomerSegment AS customer_segment,
+  Country AS country,
+  StockCode AS stock_code,
+  `Description` AS description,
+  CASE 
+    WHEN ProductCategory IN ('MISC', 'OTHER', 'UNKNOWN') THEN 'OTHER'
+    ELSE ProductCategory 
+  END AS product_category,
+  ProductMaterial AS product_material,
+  ProductColor AS product_color,
+  SAFE_CAST(UnitPrice_USD AS NUMERIC) * 0.92 AS unit_price_eur,
+  SAFE_CAST(SalesTax_Rate AS NUMERIC) AS tax_rate,
+  SAFE_CAST(ImportDuty_Rate AS NUMERIC) AS duty_rate,
+  SAFE_CAST(SalesTax_Amount_USD AS NUMERIC) * 0.92 AS tax_amount_eur,
+  SAFE_CAST(ImportDuty_Amount_USD AS NUMERIC) * 0.92 AS duty_amount_eur,
+  SAFE_CAST(UnitPrice_Gross_USD AS NUMERIC) * 0.92 AS unit_price_gross_eur,
+  SAFE_CAST(UnitCost_USD AS NUMERIC) * 0.92 AS unit_cost_eur,
+  SAFE_CAST(CostAmount_USD AS NUMERIC) * 0.92 AS cost_amount_eur,
+  Shipping_Zone_nonEU AS shipping_zone,
+  SAFE_CAST(Shipping_Fee_nonEU AS NUMERIC) * 0.92 AS shipping_fee_eur,
+  Currency AS currency_source,
+  Quantity AS quantity,
+  CustomerType_nonEU AS customer_type,
+  NULL AS gdpr_consent,
+  KYC_Level_nonEU AS kyc_level,
+  PreferredLanguage_nonEU AS preferred_language,
+  CustomerTenureDays_nonEU AS customer_tenure_days,
+  LoyaltyScore_nonEU AS loyalty_score,
+  CAST(NULL AS STRING) AS brand,
+  CAST(NULL AS STRING) AS product_size,
+  NULL AS eco_label,
+  HS_Code_nonEU AS hs_code,
+  CountryOfOrigin_nonEU AS country_of_origin,
+  Incoterms_nonEU AS incoterms,
+  CustomsFormRequired_nonEU AS customs_form_required,
+  DeMinimisFlag_nonEU AS de_minimis_flag,
+  NULL AS return_window_days,
+  CAST(NULL AS STRING) AS vat_class,
+  NULL AS intra_eu_flag,
+  CAST(NULL AS STRING) AS invoice_type,
+  Carrier_nonEU AS carrier,
+  CAST(NULL AS STRING) AS shipping_method,
+  EstimatedDeliveryDays_nonEU AS estimated_delivery_days,
+  NULL AS free_shipping_flag,
+  SAFE_CAST(ShippingInsurance_USD AS NUMERIC) * 0.92 AS shipping_insurance_eur,
+  CAST(NULL AS NUMERIC) AS line_discount_rate,
+  NULL AS loyalty_member,
+  CAST(NULL AS STRING) AS loyalty_tier,
+  CAST(NULL AS STRING) AS account_status,
+  'non-EU' AS source_type
+FROM ${ref("non_eu_raw")}
