@@ -1,0 +1,9 @@
+config {
+    type: "assertion",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "assert_order_count_positive"
+}
+
+SELECT *
+FROM ${ref("mart_customer_metrics")}
+WHERE order_count < 0

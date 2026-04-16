@@ -1,0 +1,9 @@
+config {
+    type: "assertion",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "assert_dim_customer_not_null"
+}
+
+SELECT *
+FROM ${ref("dim_customer")}
+WHERE customer_id IS NULL

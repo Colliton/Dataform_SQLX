@@ -1,0 +1,9 @@
+config {
+    type: "assertion",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "unit_price_gt_zero"
+}
+
+SELECT *
+FROM ${ref("fct_transactions")}
+WHERE unit_price_eur < 0

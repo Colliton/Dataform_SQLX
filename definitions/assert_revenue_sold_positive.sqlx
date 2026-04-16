@@ -1,0 +1,9 @@
+config {
+    type: "assertion",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "assert_revenue_sold_positive"
+}
+
+SELECT *
+FROM ${ref("mart_sales")}
+WHERE revenue_sold < 0

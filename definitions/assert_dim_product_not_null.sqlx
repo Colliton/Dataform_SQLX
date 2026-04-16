@@ -1,0 +1,9 @@
+config {
+    type: "assertion",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "assert_dim_product_not_null"
+}
+
+SELECT *
+FROM ${ref("dim_product")}
+WHERE stock_code IS NULL

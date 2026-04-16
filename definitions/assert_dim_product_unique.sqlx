@@ -1,0 +1,10 @@
+config {
+    type: "assertion",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "assert_dim_product_unique"
+}
+
+SELECT stock_code
+FROM ${ref("dim_product")}
+GROUP BY stock_code
+HAVING COUNT(*) > 1

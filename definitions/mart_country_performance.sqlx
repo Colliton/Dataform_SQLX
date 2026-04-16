@@ -1,0 +1,20 @@
+config {
+  type: "table",
+  schema: "zkul_gcp_coe_poc2_curated",
+  name: "mart_country_performance"
+}
+
+SELECT
+  country,
+
+  SUM(unit_price_gross_eur * quantity) AS total_revenue,
+  SUM(cost_amount_eur) AS total_cost,
+  SUM(unit_price_gross_eur * quantity) - SUM(cost_amount_eur) AS total_profit,
+
+  SUM(quantity) AS total_quantity,
+  SUM(CASE WHEN quantity > 0 THEN quantity ELSE 0 END) AS quantity_sold,
+  SUM(CASE WHEN quantity < 0 THEN ABS(quantity) ELSE 0 END) AS quantity_returned
+
+FROM ${ref("fct_transactions")}
+WHERE country IS NOT NULL
+GROUP BY country

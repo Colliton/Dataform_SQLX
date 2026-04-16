@@ -1,0 +1,9 @@
+config {
+    type: "assertion",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "assert_dim_shipping_not_null"
+}
+
+SELECT *
+FROM ${ref("dim_shipping")}
+WHERE shipping_zone IS NULL

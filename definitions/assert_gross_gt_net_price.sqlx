@@ -1,0 +1,9 @@
+config {
+    type: "assertion",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "assert_gross_gt_net_price"
+}
+
+SELECT *
+FROM ${ref("fct_transactions")}
+WHERE unit_price_gross_eur < unit_price_eur

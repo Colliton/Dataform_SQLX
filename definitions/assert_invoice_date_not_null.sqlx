@@ -1,0 +1,9 @@
+config {
+    type: "assertion",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "assert_invoice_date_not_nullo"
+}
+
+SELECT *
+FROM ${ref("fct_transactions")}
+WHERE invoice_date IS NULL

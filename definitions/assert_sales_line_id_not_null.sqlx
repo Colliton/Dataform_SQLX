@@ -1,0 +1,9 @@
+config {
+    type: "assertion",
+    schema: "zkul_gcp_coe_poc2_curated",
+    name: "assert_sales_line_id_not_null"
+}
+
+SELECT *
+FROM ${ref("fct_transactions")}
+WHERE sales_line_id IS NULL
